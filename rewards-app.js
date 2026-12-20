@@ -285,7 +285,7 @@ if (configured) {
   const adminNotice = byId("admin-notice");
   if (adminNotice) onAuthStateChanged(auth, async user => {
     if (!user) {
-      adminNotice.innerHTML = 'Sign in with the owner account at <a class="text-link" href="rewards.html#login">Epic Rewards</a>, then return here.';
+      adminNotice.textContent = "Admin sign-in is not available through the public Rewards and VIP pages.";
       return;
     }
     try {

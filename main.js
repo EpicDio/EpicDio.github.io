@@ -23,7 +23,7 @@ if (!localStorage.getItem('epic-cookie-consent')) {
   banner.className = 'cookie-banner';
   banner.setAttribute('aria-label', 'Cookie preferences');
   banner.innerHTML = `
-    <p>We use only necessary storage for sign-in and to remember this choice.
+    <p>We use necessary browser storage to remember this choice.
       <a href="cookies.html">Cookies policy</a></p>
     <div class="cookie-actions">
       <button type="button" class="btn btn-outline cookie-decline">Decline</button>
