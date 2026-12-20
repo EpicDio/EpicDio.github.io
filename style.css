@@ -425,6 +425,26 @@ footer {
 .text-link { color: var(--orange); text-decoration: underline; }
 .muted { color: var(--muted); }
 .danger-zone { border: 1px solid #b33; }
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 0;
+  min-width: 0;
+}
+.plan-options legend { grid-column: 1 / -1; font-family: 'Poppins', sans-serif; font-weight: 700; margin-bottom: 4px; }
+.plan-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.plan-option:has(input:checked) { border-color: var(--orange); background: var(--orange-tint); box-shadow: var(--shadow); }
+.plan-option input { margin-top: 5px; accent-color: var(--orange); }
+.plan-price { color: var(--orange); font-family: 'Poppins', sans-serif; font-size: 1.05rem; font-weight: 700; }
 
 /* ── Fade-in animation ── */
 .fade-in {
@@ -460,6 +480,7 @@ footer {
 
   .service-detail-card { grid-template-columns: 1fr; }
   .account-layout { grid-template-columns: 1fr; }
+  .plan-options { grid-template-columns: 1fr; }
   .cookie-banner { align-items: stretch; flex-direction: column; }
   .cookie-actions { justify-content: flex-end; }
   .hero-secondary { margin: 16px 0 0; }

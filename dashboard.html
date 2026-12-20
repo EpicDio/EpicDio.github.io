@@ -21,8 +21,9 @@
     <div id="dashboard-content" hidden>
       <div class="dashboard-grid">
         <article class="dashboard-card">
-          <h2>Epic Rewards</h2><p>One stamp is earned for a completed, paid service (up to one stamp per day). Five stamps unlock a $5 coupon.</p>
+          <h2>Epic Rewards</h2><p id="stamp-explanation">VIP membership starts your five-stamp card. Each completed, paid service adds one stamp. Your points balance is earned at 5 points per $1 of service charges while subscribed.</p>
           <div class="stamp-row" id="stamp-card" aria-label="Five stamp reward card"></div>
+          <p id="stamp-status"></p>
           <p><strong>Points:</strong> <span id="points-balance">0</span></p>
           <p id="reward-timer"></p>
           <form id="redeem-form" class="form-stack">
@@ -47,14 +48,15 @@
             <button class="btn btn-outline" type="submit">Save private photos</button>
           </form>
           <p class="form-message" id="evidence-message" role="status"></p>
-          <h3>Monthly service reminder</h3>
-          <label><input id="reminder-opt-in" type="checkbox" /> Show me the monthly in-account reminder</label>
-          <p class="muted">You can call or text us directly. No customer contacts are shared with an admin or sent to a messaging provider.</p>
+          <h3>30-day cleaning reminder</h3>
+          <label><input id="reminder-opt-in" type="checkbox" /> Email me a reminder after 30 days; text my phone too if I provided one</label>
+          <p class="muted">Reminders start after your first completed, paid service and repeat every 30 days until your next clean. Text STOP to opt out of SMS or switch reminders off here to stop both email and SMS. Message and data rates may apply. Your contact details are not shown in the admin dashboard.</p>
+          <p id="reminder-channel-status" class="muted" aria-live="polite"></p>
           <p id="monthly-reminder" class="notice-box" hidden></p>
           <p><a class="text-link" href="tel:+16503339477">Call 650-333-9477</a> · <a class="text-link" href="sms:+16503339477">Text 650-333-9477</a></p>
         </article>
         <article class="dashboard-card">
-          <h2>VIP membership</h2><p id="vip-status">No active membership</p><p><a class="text-link" href="vip.html">See Cleaning VIP plans</a></p>
+          <h2>Membership</h2><p id="vip-status">No active subscription</p><p id="discount-status"></p><p><a class="text-link" href="vip.html">See subscription and VIP plans</a></p>
           <h3>Points history</h3><ul class="data-list" id="points-history"></ul>
           <button class="btn btn-outline" id="logout-button" type="button">Log Out</button>
         </article>

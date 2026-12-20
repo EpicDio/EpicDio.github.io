@@ -50,9 +50,13 @@ if (!configured) {
   if (dashboardNotice) dashboardNotice.textContent = "Rewards services are not configured. See the Firebase setup guide in README.md.";
   const adminNotice = byId("admin-notice");
   if (adminNotice) adminNotice.textContent = "Administrator tools are unavailable until Firebase is configured.";
+  onSubmit("membership-form", "membership-message", async () => {
+    throw new Error("You can view and select a plan now, but membership requests are unavailable until Firebase is configured.");
+  });
 }
 
 if (configured) {
+  let smsReminderOptOut = false;
   const offerPanel = byId("current-offer");
   if (offerPanel) getDoc(doc(db, "offers", "current")).then(snapshot => {
     if (!snapshot.exists() || snapshot.get("enabled") !== true) return;
@@ -89,10 +93,10 @@ if (configured) {
   onSubmit("membership-form", "membership-message", async values => {
     if (!auth.currentUser) throw new Error("Please log in from the Epic Rewards page first.");
     const result = await call("requestMembership", {
-      plan: values.plan,
+      planId: values.plan,
       acknowledgedPayment: values.cashCheck === "on"
     });
-    message(byId("membership-message"), `Request received (${result.status}). Your membership remains pending until cash/check payment is marked paid.`);
+    message(byId("membership-message"), `Request received (${result.status}) for ${result.planLabel}. It remains pending until cash/check payment is marked paid.`);
   });
 
   onSubmit("redeem-form", "redeem-message", async values => {
@@ -128,7 +132,11 @@ if (configured) {
   if (optIn) optIn.addEventListener("change", async () => {
     try {
       await call("setReminderPreference", { enabled: optIn.checked });
-      message(byId("dashboard-message"), optIn.checked ? "Monthly in-account reminder enabled." : "Monthly in-account reminder disabled.");
+      message(byId("dashboard-message"), optIn.checked ? "30-day cleaning reminders enabled." : "Cleaning reminders disabled.");
+      renderReminderPreference({
+        reminderOptIn: optIn.checked,
+        smsReminderOptOut
+      });
     } catch (error) {
       optIn.checked = !optIn.checked;
       message(byId("dashboard-message"), errorText(error), true);
@@ -153,10 +161,15 @@ if (configured) {
       const profile = data.profile;
       byId("dashboard-greeting").textContent = `Welcome, ${profile.firstName}.`;
       byId("points-balance").textContent = String(profile.pointsBalance || 0);
-      byId("vip-status").textContent = profile.vipActive
-        ? `Active through ${dateText(profile.vipExpiresAt)}`
-        : (profile.membershipPending ? "Membership request pending cash/check payment confirmation." : "No active membership");
+      byId("vip-status").textContent = profile.subscriptionActive
+        ? `Subscription active through ${dateText(profile.subscriptionExpiresAt)}${profile.membershipPending ? " · renewal pending payment" : ""}`
+        : (profile.membershipPending ? "Subscription request pending cash/check payment confirmation." : "No active subscription");
+      byId("discount-status").textContent = profile.vipAddOnActive
+        ? `VIP add-on active through ${dateText(profile.vipExpiresAt)} · 10% service discount`
+        : profile.subscriptionActive ? "Regular subscriber · 5% service discount" : "Subscribe to earn 5 points per $1 and receive the regular 5% service discount.";
       byId("reminder-opt-in").checked = Boolean(profile.reminderOptIn);
+      smsReminderOptOut = Boolean(profile.smsReminderOptOut);
+      renderReminderPreference(profile);
       const reminder = byId("monthly-reminder");
       if (reminder && data.reminder && profile.reminderOptIn) {
         reminder.textContent = data.reminder.message;
@@ -170,15 +183,36 @@ if (configured) {
         stamp.textContent = index < (profile.stampCount || 0) ? "★" : String(index + 1);
         return stamp;
       }));
+      byId("stamp-card").setAttribute("aria-label", `${profile.stampCount || 0} of 5 VIP stamps`);
+      byId("stamp-explanation").textContent = profile.vipAddOnActive
+        ? "VIP starts with one stamp. Each completed, paid service adds one. At five stamps, redeem your 30% stamp reward with the 10% VIP discount for 40% off one service."
+        : "The five-stamp card is included with the VIP add-on. VIP starts with one stamp; each completed, paid service adds one.";
+      const stampStatus = byId("stamp-status");
+      if (profile.stampCount >= 5) {
+        const stampCoupon = data.coupons.find(coupon => coupon.rewardType === "vip-stamp" && !coupon.used);
+        stampStatus.textContent = !profile.vipAddOnActive
+          ? "Five VIP stamps are saved. Reactivate the VIP add-on to redeem your 30% stamp reward with the 10% VIP discount."
+          : stampCoupon
+            ? `Stamp reward ready: ${stampCoupon.code} · 30% + 10% VIP = 40% off one service · expires ${dateText(stampCoupon.expiresAt)}. Give this code to the owner when booking.`
+            : "Five stamps reached. Your reward coupon is being prepared.";
+      } else {
+        stampStatus.textContent = profile.vipAddOnActive
+          ? `${5 - (profile.stampCount || 0)} more completed service${5 - (profile.stampCount || 0) === 1 ? "" : "s"} until your 30% stamp reward.`
+          : "Activate VIP to start the stamp card.";
+      }
       const coupons = byId("coupon-list");
       coupons.replaceChildren();
       for (const coupon of data.coupons) {
         const row = document.createElement("li");
-        row.innerHTML = `<span class="coupon-code"></span> — $${Number(coupon.amount).toFixed(2)} · `;
+        row.innerHTML = '<span class="coupon-code"></span> — ';
         row.querySelector(".coupon-code").textContent = coupon.code;
+        const reward = document.createElement("span");
+        reward.textContent = coupon.rewardType === "vip-stamp"
+          ? "30% stamp reward + 10% VIP (40% off one service)"
+          : `$${Number(coupon.amount).toFixed(2)} points reward`;
         const detail = document.createElement("span");
-        detail.textContent = coupon.used ? "used" : `expires ${dateText(coupon.expiresAt)}`;
-        row.append(detail);
+        detail.textContent = ` · ${coupon.status === "expired" ? "expired" : coupon.used ? "used" : `expires ${dateText(coupon.expiresAt)}`}`;
+        row.append(reward, detail);
         coupons.append(row);
       }
       if (!data.coupons.length) coupons.textContent = "No coupons yet.";
@@ -191,7 +225,7 @@ if (configured) {
       }
       if (!data.history.length) history.textContent = "No points activity yet.";
       const rewardTimer = byId("reward-timer");
-      rewardTimer.dataset.expiresAt = profile.rewardExpiresAt || "";
+      rewardTimer.dataset.expiresAt = profile.stampRewardExpiresAt || "";
       renderRewardTimer();
       byId("dashboard-content").hidden = false;
       byId("dashboard-notice").hidden = true;
@@ -220,11 +254,23 @@ if (configured) {
     if (!rewardTimer) return;
     const expiry = rewardTimer.dataset.expiresAt;
     rewardTimer.textContent = expiry
-      ? `Your five-stamp $5 reward expires ${dateText(expiry)} (${countdownText(expiry)}).`
-      : "Five paid-service stamps unlock a $5 coupon.";
+      ? `Your VIP 30% stamp reward expires ${dateText(expiry)} (${countdownText(expiry)}).`
+      : "Five VIP stamps unlock 30% off one service, stacked with the 10% VIP discount.";
   }
 
   if (byId("reward-timer")) window.setInterval(renderRewardTimer, 60000);
+
+  function renderReminderPreference(profile) {
+    const status = byId("reminder-channel-status");
+    if (!status) return;
+    if (!profile.reminderOptIn) {
+      status.textContent = "Email and SMS reminders are off.";
+    } else if (profile.smsReminderOptOut) {
+      status.textContent = "Email reminders are on. SMS reminders are off because this number replied STOP.";
+    } else {
+      status.textContent = "Email reminders are on. SMS reminders will be sent if a valid phone number is on your account.";
+    }
+  }
 
   if (byId("dashboard-content")) {
     onAuthStateChanged(auth, user => {
@@ -274,7 +320,9 @@ if (configured) {
     membershipRows.replaceChildren();
     for (const membership of memberships.requests) {
       const row = document.createElement("tr");
-      [membership.customerName, membership.phone || "—", membership.plan, membership.status].forEach(value => {
+      const membershipPlan = membership.planLabel;
+      const membershipPrice = `$${membership.price}${membership.plan === "monthly" ? " / month" : " / year"}`;
+      [membership.customerName, membership.phone || "—", membershipPlan, membershipPrice, membership.status].forEach(value => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.append(cell);
@@ -305,7 +353,8 @@ if (configured) {
     const result = await call("completePaidJob", {
       uid: values.uid.trim(),
       amountCents: Math.round(Number(values.amount) * 100),
-      jobId: values.jobId.trim()
+    jobId: values.jobId.trim(),
+    stampCouponCode: values.stampCoupon.trim()
     });
     message(byId("job-message"), result.message);
     await refreshAdmin();

@@ -5,8 +5,36 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function isOwnerAdmin() {
+      return request.auth != null
+        && request.auth.token.admin == true
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'diogomigueldelgadopereira@gmail.com';
+    }
+
     match /customers/{uid} {
-      allow get: if signedInAs(uid);
+      allow get: if signedInAs(uid)
+        || (isOwnerAdmin() && resource.data.keys().hasOnly([
+          'firstName',
+          'lastName',
+          'phone',
+          'createdAt',
+          'pointsBalance',
+          'stampCount',
+          'subscriptionActive',
+          'subscriptionExpiresAt',
+          'vipActive',
+          'vipAddOnActive',
+          'vipExpiresAt',
+          'vipStampSeeded',
+          'stampRewardCode',
+          'stampRewardExpiresAt',
+          'membershipPending',
+          'reminderOptIn',
+          'smsReminderOptOut',
+          'lastCleanAt',
+          'rewardExpiresAt'
+        ]));
       allow list, create, update, delete: if false;
 
       match /{privateCollection}/{document=**} {
