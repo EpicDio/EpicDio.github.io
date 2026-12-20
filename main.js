@@ -17,6 +17,40 @@ if (hamburger && navLinks) {
   });
 }
 
+function addCalendarPeriod(startDate, period) {
+  const monthOffset = period === 'month' ? 1 : 0;
+  const yearOffset = period === 'year' ? 1 : 0;
+  if (!monthOffset && !yearOffset) throw new RangeError('Unsupported plan period.');
+
+  const year = startDate.getFullYear() + yearOffset;
+  const month = startDate.getMonth() + monthOffset;
+  const day = startDate.getDate();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(day, lastDay));
+}
+
+function formatLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+document.querySelectorAll('.plan-link[data-period]').forEach(link => {
+  link.addEventListener('click', () => {
+    const startDate = new Date();
+    const endDate = addCalendarPeriod(startDate, link.dataset.period);
+    const body = [
+      `Hi, I would like to enroll in ${link.dataset.plan} (${link.dataset.price}).`,
+      `Requested plan period: ${formatLocalDate(startDate)} to ${formatLocalDate(endDate)}.`,
+      'My service address: [enter address].',
+      'My contact phone: [enter number].',
+      'Please contact me with enrollment and cash/check payment next steps.'
+    ].join(' ');
+    link.href = `sms:+16503339477?body=${encodeURIComponent(body)}`;
+  });
+});
+
 // Remember a simple, necessary-only consent choice. No analytics are installed.
 if (!localStorage.getItem('epic-cookie-consent')) {
   const banner = document.createElement('aside');
