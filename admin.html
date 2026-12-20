@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rewards Administration — Epic Cleaning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav"><div class="container nav-inner">
+    <a href="index.html" class="nav-logo">Epic<span> Cleaning</span></a><button class="hamburger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="services.html">Services & Pricing</a></li><li><a href="rewards.html">Epic Rewards</a></li><li><a href="vip.html">Cleaning VIP</a></li></ul>
+  </div></nav>
+  <header class="page-header"><div class="container"><h1>Rewards Administration</h1><p>Owner access is verified on the server for every action.</p></div></header>
+  <main><section class="content-section"><div class="container">
+    <div id="admin-notice" class="notice-box" role="status">Checking administrator access…</div>
+    <div id="admin-content" hidden>
+      <div class="notice-box">Customer email, passwords, payment details, and photos are intentionally unavailable here. Never enter card data.</div>
+      <div class="dashboard-grid">
+        <article class="dashboard-card"><h2>Record completed, paid job</h2><form id="job-form" class="form-stack">
+          <label>Customer account ID<input name="uid" required autocomplete="off" /></label>
+          <label>Unique job reference<input name="jobId" required minlength="6" maxlength="80" autocomplete="off" /></label>
+          <label>Service subtotal before VIP discount (exclude tax and tip)<input name="amount" type="number" min="0.01" step="0.01" required /></label>
+          <p class="muted">The server applies the 7.5% VIP discount automatically when the membership is active.</p>
+          <button class="btn btn-primary" type="submit">Mark Job Paid & Award</button>
+        </form><p class="form-message" id="job-message" role="status"></p></article>
+        <article class="dashboard-card"><h2>Add points</h2><form id="points-form" class="form-stack">
+          <label>Customer account ID<input name="uid" required autocomplete="off" /></label>
+          <label>Points to add<input name="points" type="number" min="1" max="50000" step="1" required /></label>
+          <label>Reason<input name="reason" required maxlength="160" /></label>
+          <button class="btn btn-primary" type="submit">Add Points</button>
+        </form><p class="form-message" id="points-message" role="status"></p></article>
+        <article class="dashboard-card"><h2>Mark coupon used</h2><form id="coupon-form" class="form-stack">
+          <label>Unique coupon code<input name="code" required maxlength="32" autocomplete="off" /></label>
+          <button class="btn btn-outline" type="submit">Mark Used</button>
+        </form><p class="form-message" id="coupon-message" role="status"></p></article>
+        <article class="dashboard-card"><h2>Update offer</h2><form id="offer-form" class="form-stack">
+          <label>Offer title<input name="title" required maxlength="80" /></label>
+          <label>Description<input name="description" required maxlength="240" /></label>
+          <label><input type="checkbox" name="enabled" /> Offer is active</label>
+          <button class="btn btn-outline" type="submit">Save Offer</button>
+        </form><p class="form-message" id="offer-message" role="status"></p></article>
+      </div>
+      <article class="dashboard-card" style="margin-top:24px"><h2>VIP requests</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="membership-rows"></tbody></table></div></article>
+      <article class="dashboard-card" style="margin-top:24px"><h2>Customer summary</h2><button class="btn btn-outline" id="refresh-customers" type="button">Refresh</button><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account ID</th><th>Name</th><th>Phone</th><th>Signup date</th><th>VIP</th><th>Points</th></tr></thead><tbody id="customer-rows"></tbody></table></div></article>
+      <button class="btn btn-outline" id="admin-logout" type="button">Log Out</button>
+    </div>
+  </div></section></main>
+  <footer><div class="container footer-inner"><span class="footer-logo">Epic<span> Cleaning</span></span><nav class="footer-links"><a href="index.html">Home</a><a href="services.html">Services & Pricing</a><a href="rewards.html">Epic Rewards</a><a href="vip.html">Cleaning VIP</a><a href="cookies.html">Cookies Policy</a></nav><span class="footer-copy">© 2026 Epic Cleaning. All rights reserved.</span></div></footer>
+  <script src="main.js"></script><script type="module" src="rewards-app.js"></script>
+</body>
+</html>
