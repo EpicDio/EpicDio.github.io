@@ -23,8 +23,9 @@
         <article class="dashboard-card"><h2>Record completed, paid job</h2><form id="job-form" class="form-stack">
           <label>Customer account ID<input name="uid" required autocomplete="off" /></label>
           <label>Unique job reference<input name="jobId" required minlength="6" maxlength="80" autocomplete="off" /></label>
-          <label>Service subtotal before VIP discount (exclude tax and tip)<input name="amount" type="number" min="0.01" step="0.01" required /></label>
-          <p class="muted">The server applies the 7.5% VIP discount automatically when the membership is active.</p>
+          <label>Service subtotal before member discount (exclude tax and tip)<input name="amount" type="number" min="0.01" step="0.01" required /></label>
+          <label>VIP 30% stamp-reward code (optional)<input name="stampCoupon" maxlength="32" autocomplete="off" /></label>
+          <p class="muted">The server applies 5% for a regular subscriber or 10% total for VIP. A valid VIP stamp coupon adds 30% (40% total) and is consumed with this completed paid service. A completed service adds a stamp only for active VIP members.</p>
           <button class="btn btn-primary" type="submit">Mark Job Paid & Award</button>
         </form><p class="form-message" id="job-message" role="status"></p></article>
         <article class="dashboard-card"><h2>Add points</h2><form id="points-form" class="form-stack">
@@ -33,10 +34,10 @@
           <label>Reason<input name="reason" required maxlength="160" /></label>
           <button class="btn btn-primary" type="submit">Add Points</button>
         </form><p class="form-message" id="points-message" role="status"></p></article>
-        <article class="dashboard-card"><h2>Mark coupon used</h2><form id="coupon-form" class="form-stack">
+        <article class="dashboard-card"><h2>Mark points coupon used</h2><form id="coupon-form" class="form-stack">
           <label>Unique coupon code<input name="code" required maxlength="32" autocomplete="off" /></label>
           <button class="btn btn-outline" type="submit">Mark Used</button>
-        </form><p class="form-message" id="coupon-message" role="status"></p></article>
+        </form><p class="muted">VIP stamp coupons are redeemed only by entering the code while recording that customer's completed service.</p><p class="form-message" id="coupon-message" role="status"></p></article>
         <article class="dashboard-card"><h2>Update offer</h2><form id="offer-form" class="form-stack">
           <label>Offer title<input name="title" required maxlength="80" /></label>
           <label>Description<input name="description" required maxlength="240" /></label>
@@ -44,7 +45,7 @@
           <button class="btn btn-outline" type="submit">Save Offer</button>
         </form><p class="form-message" id="offer-message" role="status"></p></article>
       </div>
-      <article class="dashboard-card" style="margin-top:24px"><h2>VIP requests</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="membership-rows"></tbody></table></div></article>
+      <article class="dashboard-card" style="margin-top:24px"><h2>Subscription requests</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Plan</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="membership-rows"></tbody></table></div></article>
       <article class="dashboard-card" style="margin-top:24px"><h2>Customer summary</h2><button class="btn btn-outline" id="refresh-customers" type="button">Refresh</button><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account ID</th><th>Name</th><th>Phone</th><th>Signup date</th><th>VIP</th><th>Points</th></tr></thead><tbody id="customer-rows"></tbody></table></div></article>
       <button class="btn btn-outline" id="admin-logout" type="button">Log Out</button>
     </div>
